@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ice Cream Counter</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d12;
+    --surface: #16161f;
+    --border: #2a2a3a;
+    --accent: #c084fc;
+    --accent2: #f472b6;
+    --text: #f0eeff;
+    --muted: #6b6b8a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .label {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  /* Big tap button */
+  .tap-area {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 40px;
+  }
+
+  .tap-btn {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    box-shadow: 0 0 60px rgba(192, 132, 252, 0.25);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .tap-btn:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 30px rgba(192, 132, 252, 0.15);
+  }
+
+  .tap-btn .ice-icon {
+    font-size: 48px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+
+  .tap-btn .tap-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.05em;
+  }
+
+  /* Ripple */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    animation: ripple-out 0.5s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes ripple-out {
+    from { transform: scale(1); opacity: 0.5; }
+    to   { transform: scale(1.4); opacity: 0; }
+  }
+
+  /* Count display */
+  .count-display {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .count-number {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(4rem, 15vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .count-unit {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Log */
+  .log-section {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .log-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .log-header span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .log-list {
+    max-height: 180px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+
+  .log-list::-webkit-scrollbar { width: 4px; }
+  .log-list::-webkit-scrollbar-track { background: transparent; }
+  .log-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 20px;
+    animation: slide-in 0.25s ease;
+  }
+
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-10px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .log-item .log-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 28px;
+  }
+
+  .log-item .log-time {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .log-item .log-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    flex: 1;
+    margin: 0 12px;
+    opacity: 0.4;
+  }
+
+  .log-empty {
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Actions */
+  .actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .btn-undo, .btn-reset {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-undo:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-reset:hover { border-color: #ef4444; color: #ef4444; }
+
+  /* Flash toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="label">Event Tracker</div>
+<h1>🍦 Ice Cream</h1>
+<p class="subtitle">Tap each time someone takes one</p>
+
+<div class="count-display">
+  <div class="count-number" id="countNum">0</div>
+  <div class="count-unit">people served</div>
+</div>
+
+<div class="tap-area">
+  <button class="tap-btn" id="tapBtn" onclick="handleTap(event)">
+    <span class="ice-icon">🍦</span>
+    <span class="tap-label">TAP TO COUNT</span>
+  </button>
+</div>
+
+<div class="log-section">
+  <div class="log-header">
+    <span>Activity Log</span>
+    <span id="logCount">0 entries</span>
+  </div>
+  <div class="log-list" id="logList">
+    <div class="log-empty">No entries yet — tap above!</div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn-undo" onclick="handleUndo()">↩ Undo Last</button>
+  <button class="btn-reset" onclick="handleReset()">✕ Reset All</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let count = 0;
+  let log = []; // array of timestamps
+
+  function handleTap(e) {
+    count++;
+    const now = new Date();
+    log.push(now);
+    updateUI();
+    spawnRipple(e);
+  }
+
+  function handleUndo() {
+    if (count === 0) { showToast('Nothing to undo'); return; }
+    count--;
+    log.pop();
+    updateUI();
+    showToast('Last entry removed');
+  }
+
+  function handleReset() {
+    if (count === 0) { showToast('Already at zero'); return; }
+    if (!confirm(`Reset the count? This will clear all ${count} entries.`)) return;
+    count = 0;
+    log = [];
+    updateUI();
+    showToast('Counter reset');
+  }
+
+  function updateUI() {
+    document.getElementById('countNum').textContent = count;
+    document.getElementById('logCount').textContent = count + (count === 1 ? ' entry' : ' entries');
+
+    const list = document.getElementById('logList');
+    if (log.length === 0) {
+      list.innerHTML = '<div class="log-empty">No entries yet — tap above!</div>';
+      return;
+    }
+
+    list.innerHTML = [...log].reverse().map((ts, i) => {
+      const num = log.length - i;
+      const time = ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return `<div class="log-item">
+        <span class="log-num">#${num}</span>
+        <div class="log-bar"></div>
+        <span class="log-time">${time}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function spawnRipple(e) {
+    const area = document.querySelector('.tap-area');
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    area.appendChild(r);
+    setTimeout(() => r.remove(), 500);
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+</script>
+</body>
+</html>
